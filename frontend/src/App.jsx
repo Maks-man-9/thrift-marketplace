@@ -1,12 +1,20 @@
 import { useEffect, useState } from "react";
 import SellForm from "./SellForm";
+import AuthForm from "./AuthForm";
 
 function App() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [showForm, setShowForm] = useState(false);
+  const [showSellForm, setShowSellForm] = useState(false);
+  const [showAuthForm, setShowAuthForm] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCondition, setSelectedCondition] = useState("all");
+
+  const [user, setUser] = useState(() => {
+    const token = localStorage.getItem("token");
+    const username = localStorage.getItem("username");
+    return token && username ? { token, username } : null;
+  });
 
   useEffect(() => {
     fetch("http://127.0.0.1:8000/api/products/")
@@ -21,12 +29,25 @@ function App() {
       });
   }, []);
 
-  const handleProductAdded = (newProduct) => {
-    setProducts([newProduct, ...products]);
-    setShowForm(false);
+  const handleAuthSuccess = (data) => {
+    localStorage.setItem("token", data.token);
+    localStorage.setItem("username", data.username);
+    setUser({ token: data.token, username: data.username });
+    setShowAuthForm(false);
   };
 
-  // Filter products by search text and condition
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("username");
+    setUser(null);
+    setShowSellForm(false);
+  };
+
+  const handleProductAdded = (newProduct) => {
+    setProducts([newProduct, ...products]);
+    setShowSellForm(false);
+  };
+
   const filteredProducts = products.filter((product) => {
     const matchesSearch =
       product.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -40,7 +61,7 @@ function App() {
 
   return (
     <div className="min-h-screen bg-gray-50 p-8">
-      <header className="max-w-5xl mx-auto mb-8 flex justify-between items-center">
+      <header className="max-w-5xl mx-auto mb-8 flex flex-wrap gap-4 justify-between items-center">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">ThriftMarket</h1>
           <span className="text-sm text-gray-500">
@@ -48,19 +69,49 @@ function App() {
           </span>
         </div>
 
-        <button
-          onClick={() => setShowForm(!showForm)}
-          className="bg-gray-900 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-800"
-        >
-          {showForm ? "Close Form" : "+ Sell an Item"}
-        </button>
+        <div className="flex items-center gap-3">
+          {user ? (
+            <>
+              <span className="text-sm text-gray-600">
+                Hi, <strong className="text-gray-900">{user.username}</strong>
+              </span>
+              <button
+                onClick={() => setShowSellForm(!showSellForm)}
+                className="bg-gray-900 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-800"
+              >
+                {showSellForm ? "Close Form" : "+ Sell an Item"}
+              </button>
+              <button
+                onClick={handleLogout}
+                className="bg-gray-200 text-gray-700 px-3 py-2 rounded-lg text-sm font-medium hover:bg-gray-300"
+              >
+                Log Out
+              </button>
+            </>
+          ) : (
+            <button
+              onClick={() => setShowAuthForm(!showAuthForm)}
+              className="bg-emerald-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-emerald-700"
+            >
+              {showAuthForm ? "Close" : "Log In / Sign Up"}
+            </button>
+          )}
+        </div>
       </header>
 
       <main className="max-w-5xl mx-auto">
-        {showForm && (
+        {showAuthForm && !user && (
+          <AuthForm
+            onAuthSuccess={handleAuthSuccess}
+            onCancel={() => setShowAuthForm(false)}
+          />
+        )}
+
+        {showSellForm && user && (
           <SellForm
+            token={user.token}
             onProductAdded={handleProductAdded}
-            onCancel={() => setShowForm(false)}
+            onCancel={() => setShowSellForm(false)}
           />
         )}
 

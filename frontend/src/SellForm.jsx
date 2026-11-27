@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-function SellForm({ onProductAdded, onCancel }) {
+function SellForm({ token, onProductAdded, onCancel }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
@@ -24,6 +24,9 @@ function SellForm({ onProductAdded, onCancel }) {
     try {
       const res = await fetch("http://127.0.0.1:8000/api/products/", {
         method: "POST",
+        headers: {
+          Authorization: `Token ${token}`,
+        },
         body: formData,
       });
 
@@ -31,7 +34,7 @@ function SellForm({ onProductAdded, onCancel }) {
         const newProduct = await res.json();
         onProductAdded(newProduct);
       } else {
-        alert("Failed to post item. Check your inputs.");
+        alert("Failed to post item. Make sure you are logged in.");
       }
     } catch (err) {
       console.error("Error posting product:", err);
