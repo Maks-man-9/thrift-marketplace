@@ -5,6 +5,7 @@ function SellForm({ token, onProductAdded, onCancel }) {
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
   const [condition, setCondition] = useState("good");
+  const [contactInfo, setContactInfo] = useState("");
   const [image, setImage] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -17,6 +18,7 @@ function SellForm({ token, onProductAdded, onCancel }) {
     formData.append("description", description);
     formData.append("price", price);
     formData.append("condition", condition);
+    formData.append("contact_info", contactInfo);
     if (image) {
       formData.append("image", image);
     }
@@ -95,7 +97,7 @@ function SellForm({ token, onProductAdded, onCancel }) {
         />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
             Condition
@@ -109,6 +111,20 @@ function SellForm({ token, onProductAdded, onCancel }) {
             <option value="good">Gently Used</option>
             <option value="fair">Well Worn</option>
           </select>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Contact (Phone or @Telegram)
+          </label>
+          <input
+            type="text"
+            required
+            value={contactInfo}
+            onChange={(e) => setContactInfo(e.target.value)}
+            placeholder="e.g., 0912345678 or @username"
+            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+          />
         </div>
 
         <div>

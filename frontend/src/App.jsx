@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import SellForm from "./SellForm";
 import AuthForm from "./AuthForm";
+import ProductModal from "./ProductModal";
 
 function App() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showSellForm, setShowSellForm] = useState(false);
   const [showAuthForm, setShowAuthForm] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCondition, setSelectedCondition] = useState("all");
 
@@ -48,7 +50,8 @@ function App() {
     setShowSellForm(false);
   };
 
-  const handleToggleSold = async (product) => {
+  const handleToggleSold = async (e, product) => {
+    e.stopPropagation();
     try {
       const res = await fetch(
         `http://127.0.0.1:8000/api/products/${product.id}/`,
@@ -71,7 +74,8 @@ function App() {
     }
   };
 
-  const handleDelete = async (productId) => {
+  const handleDelete = async (e, productId) => {
+    e.stopPropagation();
     if (!window.confirm("Are you sure you want to delete this listing?"))
       return;
 
@@ -206,7 +210,8 @@ function App() {
               return (
                 <div
                   key={product.id}
-                  className={`bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col justify-between ${
+                  onClick={() => setSelectedProduct(product)}
+                  className={`cursor-pointer bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col justify-between hover:shadow-md transition ${
                     product.is_sold ? "opacity-70" : ""
                   }`}
                 >
@@ -235,7 +240,7 @@ function App() {
                           {product.condition}
                         </span>
                       </div>
-                      <p className="text-sm text-gray-600 mb-4">
+                      <p className="text-sm text-gray-600 mb-4 line-clamp-2">
                         {product.description}
                       </p>
                     </div>
@@ -253,7 +258,7 @@ function App() {
                       {isOwner && (
                         <div className="flex gap-2 mt-3 pt-3 border-t border-gray-100">
                           <button
-                            onClick={() => handleToggleSold(product)}
+                            onClick={(e) => handleToggleSold(e, product)}
                             className="flex-1 text-xs font-medium py-1.5 rounded-lg bg-gray-100 text-gray-800 hover:bg-gray-200"
                           >
                             {product.is_sold
@@ -261,7 +266,7 @@ function App() {
                               : "Mark as Sold"}
                           </button>
                           <button
-                            onClick={() => handleDelete(product.id)}
+                            onClick={(e) => handleDelete(e, product.id)}
                             className="text-xs font-medium px-3 py-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100"
                           >
                             Delete
@@ -276,6 +281,11 @@ function App() {
           </div>
         )}
       </main>
+
+      <ProductModal
+        product={selectedProduct}
+        onClose={() => setSelectedProduct(null)}
+      />
     </div>
   );
 }
