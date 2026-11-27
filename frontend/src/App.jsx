@@ -48,6 +48,52 @@ function App() {
     setShowSellForm(false);
   };
 
+  const handleToggleSold = async (product) => {
+    try {
+      const res = await fetch(
+        `http://127.0.0.1:8000/api/products/${product.id}/`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Token ${user.token}`,
+          },
+          body: JSON.stringify({ is_sold: !product.is_sold }),
+        },
+      );
+
+      if (res.ok) {
+        const updated = await res.json();
+        setProducts(products.map((p) => (p.id === updated.id ? updated : p)));
+      }
+    } catch (err) {
+      console.error("Error updating product:", err);
+    }
+  };
+
+  const handleDelete = async (productId) => {
+    if (!window.confirm("Are you sure you want to delete this listing?"))
+      return;
+
+    try {
+      const res = await fetch(
+        `http://127.0.0.1:8000/api/products/${productId}/`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Token ${user.token}`,
+          },
+        },
+      );
+
+      if (res.ok) {
+        setProducts(products.filter((p) => p.id !== productId));
+      }
+    } catch (err) {
+      console.error("Error deleting product:", err);
+    }
+  };
+
   const filteredProducts = products.filter((product) => {
     const matchesSearch =
       product.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -154,44 +200,79 @@ function App() {
           <p className="text-gray-600">No items match your search.</p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-            {filteredProducts.map((product) => (
-              <div
-                key={product.id}
-                className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col justify-between"
-              >
-                {product.image && (
-                  <img
-                    src={product.image}
-                    alt={product.title}
-                    className="w-full h-48 object-cover"
-                  />
-                )}
-                <div className="p-5 flex-1 flex flex-col justify-between">
-                  <div>
-                    <div className="flex justify-between items-start mb-2">
-                      <h2 className="text-lg font-semibold text-gray-900">
-                        {product.title}
-                      </h2>
-                      <span className="text-xs font-medium px-2 py-1 rounded-full bg-gray-100 text-gray-700 capitalize">
-                        {product.condition}
+            {filteredProducts.map((product) => {
+              const isOwner = user && user.username === product.seller_username;
+
+              return (
+                <div
+                  key={product.id}
+                  className={`bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col justify-between ${
+                    product.is_sold ? "opacity-70" : ""
+                  }`}
+                >
+                  <div className="relative">
+                    {product.image && (
+                      <img
+                        src={product.image}
+                        alt={product.title}
+                        className="w-full h-48 object-cover"
+                      />
+                    )}
+                    {product.is_sold && (
+                      <span className="absolute top-3 left-3 bg-red-600 text-white text-xs font-bold px-2.5 py-1 rounded-md shadow">
+                        SOLD
                       </span>
-                    </div>
-                    <p className="text-sm text-gray-600 mb-4">
-                      {product.description}
-                    </p>
+                    )}
                   </div>
 
-                  <div className="flex justify-between items-center pt-3 border-t border-gray-100">
-                    <span className="text-xl font-bold text-emerald-600">
-                      ${product.price}
-                    </span>
-                    <span className="text-xs text-gray-500">
-                      by {product.seller_username}
-                    </span>
+                  <div className="p-5 flex-1 flex flex-col justify-between">
+                    <div>
+                      <div className="flex justify-between items-start mb-2">
+                        <h2 className="text-lg font-semibold text-gray-900">
+                          {product.title}
+                        </h2>
+                        <span className="text-xs font-medium px-2 py-1 rounded-full bg-gray-100 text-gray-700 capitalize">
+                          {product.condition}
+                        </span>
+                      </div>
+                      <p className="text-sm text-gray-600 mb-4">
+                        {product.description}
+                      </p>
+                    </div>
+
+                    <div>
+                      <div className="flex justify-between items-center pt-3 border-t border-gray-100">
+                        <span className="text-xl font-bold text-emerald-600">
+                          ${product.price}
+                        </span>
+                        <span className="text-xs text-gray-500">
+                          by {product.seller_username}
+                        </span>
+                      </div>
+
+                      {isOwner && (
+                        <div className="flex gap-2 mt-3 pt-3 border-t border-gray-100">
+                          <button
+                            onClick={() => handleToggleSold(product)}
+                            className="flex-1 text-xs font-medium py-1.5 rounded-lg bg-gray-100 text-gray-800 hover:bg-gray-200"
+                          >
+                            {product.is_sold
+                              ? "Mark Available"
+                              : "Mark as Sold"}
+                          </button>
+                          <button
+                            onClick={() => handleDelete(product.id)}
+                            className="text-xs font-medium px-3 py-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100"
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </main>

@@ -18,11 +18,17 @@ from django.contrib import admin
 from django.urls import path
 from django.conf import settings
 from django.conf.urls.static import static
-from marketplace.views import ProductListCreateView, register_user, login_user
+from marketplace.views import (
+    ProductListCreateView,
+    ProductDetailView,
+    register_user,
+    login_user,
+)
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/products/', ProductListCreateView.as_view(), name='product-list'),
+    path('api/products/<int:pk>/', ProductDetailView.as_view(), name='product-detail'),
     path('api/register/', register_user, name='register'),
     path('api/login/', login_user, name='login'),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

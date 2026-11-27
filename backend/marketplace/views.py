@@ -17,6 +17,19 @@ class ProductListCreateView(generics.ListCreateAPIView):
         serializer.save(seller=self.request.user)
 
 
+class IsSellerOrReadOnly(permissions.BasePermission):
+    def has_object_permission(self, request, view, obj):
+        if request.method in permissions.SAFE_METHODS:
+            return True
+        return obj.seller == request.user
+
+
+class ProductDetailView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Product.objects.all()
+    serializer_class = ProductSerializer
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly, IsSellerOrReadOnly]
+
+
 @api_view(['POST'])
 def register_user(request):
     username = request.data.get('username')
