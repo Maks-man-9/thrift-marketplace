@@ -211,9 +211,11 @@ function App() {
                 <div
                   key={product.id}
                   onClick={() => setSelectedProduct(product)}
-                  className={`cursor-pointer bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col justify-between hover:shadow-md transition ${
-                    product.is_sold ? "opacity-70" : ""
-                  }`}
+                  className={`cursor-pointer bg-white rounded-xl shadow-sm overflow-hidden flex flex-col justify-between hover:shadow-md transition ${
+                    product.is_promoted
+                      ? "border-2 border-amber-400 ring-1 ring-amber-200"
+                      : "border border-gray-200"
+                  } ${product.is_sold ? "opacity-70" : ""}`}
                 >
                   <div className="relative">
                     {product.image && (
@@ -226,6 +228,11 @@ function App() {
                     {product.is_sold && (
                       <span className="absolute top-3 left-3 bg-red-600 text-white text-xs font-bold px-2.5 py-1 rounded-md shadow">
                         SOLD
+                      </span>
+                    )}
+                    {product.is_promoted && !product.is_sold && (
+                      <span className="absolute top-3 right-3 bg-amber-400 text-amber-950 text-xs font-bold px-2.5 py-1 rounded-md shadow">
+                        ★ Featured
                       </span>
                     )}
                   </div>

@@ -9,7 +9,7 @@ from .serializers import ProductSerializer
 
 
 class ProductListCreateView(generics.ListCreateAPIView):
-    queryset = Product.objects.all().order_by('-created_at')
+    queryset = Product.objects.all().order_by('-is_promoted', '-created_at')
     serializer_class = ProductSerializer
     permission_classes = [permissions.IsAuthenticatedOrReadOnly]
 
